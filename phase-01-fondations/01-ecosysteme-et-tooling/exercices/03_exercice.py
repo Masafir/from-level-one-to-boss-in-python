@@ -32,7 +32,16 @@ def load_scores() -> list[dict]:
     - Utilise json.loads() pour parser du JSON
     - Utilise Path.read_text() pour lire le contenu
     """
-    pass  # Remplace par ton code
+    #pass  # Remplace par ton code
+    if SCORES_FILE.exists():
+        print("Le fichier existe ! :)")
+        score_file = Path.read_text(SCORES_FILE)
+        print(f"On load le score du coup ! : {score_file} \n")
+        return json.loads(score_file)
+    else:
+        print("Le fichier n'existe pas ! :(")
+        return []
+
 
 
 def save_scores(scores: list[dict]) -> None:
@@ -45,7 +54,11 @@ def save_scores(scores: list[dict]) -> None:
     - Utilise json.dumps() avec indent=2 pour un joli format
     - Utilise Path.write_text() pour écrire
     """
-    pass  # Remplace par ton code
+    print("On sauvegarde le score !")
+    # Remplace par ton code
+    formatted_score = json.dumps(scores)
+    Path.write_text(SCORES_FILE,formatted_score)
+    print("Score sauvegardé :)")
 
 
 def add_score(player: str, game: str, score: int) -> dict:
@@ -64,8 +77,28 @@ def add_score(player: str, game: str, score: int) -> dict:
     Hints:
     - datetime.now().isoformat() pour le timestamp
     """
-    pass  # Remplace par ton code
+    print("On souhaite ajouter un score !")
+    
+    existing_score = load_scores()
+    print(f"On load le score : {existing_score} \n")
+    
+    new_score = {}
+    new_score['player'] = player
+    new_score['game'] = game
+    new_score['score'] = score
+    new_score['timestamp'] = datetime.now().isoformat()
+    print(f"Voici le nouveau score : {new_score}")
+    
+    existing_score.append(new_score)
+    save_scores(existing_score)
+    
+    return new_score
 
+def filter_scores_by_game(scores: list[dict],game: str | None = None) -> list[dict]:
+    print(f"Filtre des scores avec le jeu : {game}")
+    if game != None:
+        return list(filter(lambda x: x["game"] == game, scores))
+    return scores
 
 def get_top_scores(game: str | None = None, limit: int = 5) -> list[dict]:
     """
@@ -83,7 +116,15 @@ def get_top_scores(game: str | None = None, limit: int = 5) -> list[dict]:
     - sorted() avec key=lambda x: x["score"], reverse=True
     - List comprehension pour filtrer : [s for s in scores if condition]
     """
-    pass  # Remplace par ton code
+    loaded_scores = load_scores()
+    filtered_scores = filter_scores_by_game(loaded_scores, game)
+    print(f"Filtered score : {filtered_scores}")
+    filtered_scores.sort(key=lambda x: x["score"], reverse=True)
+    
+    if len(filtered_scores) < limit + 1:
+        return filtered_scores
+    else:
+        return filtered_scores[:limit]
 
 
 def get_stats(game: str | None = None) -> dict:
@@ -108,7 +149,19 @@ def get_stats(game: str | None = None) -> dict:
     - round(value, 2) pour arrondir
     - set() pour les valeurs uniques : {s["player"] for s in scores}
     """
-    pass  # Remplace par ton code
+    loaded_scores = load_scores()
+    filtered_scores = filter_scores_by_game(loaded_scores, game)
+    
+    stats = {}
+    stats["total_games"] = len(filtered_scores)
+    score_num_only_list = list(map(lambda x: x["score"], filtered_scores))
+    stats["average_score"] = round(sum(score_num_only_list) / stats["total_games"], 2)
+    stats["best_score"] = max(score_num_only_list)
+    stats["worst_score"] = min(score_num_only_list)
+    stats["unique_players"] = len({s["player"] for s in filtered_scores})
+
+    return stats
+    
 
 
 def display_leaderboard(game: str | None = None) -> None:
@@ -131,7 +184,23 @@ def display_leaderboard(game: str | None = None) -> None:
     - Utilise f-strings avec alignement : f"{'texte':<15}" (aligne à gauche, 15 chars)
     - Utilise get_top_scores() et get_stats()
     """
-    pass  # Remplace par ton code
+    separator = "================================"
+    leadear_board_title = f"🏆 LEADERBOARD — {game}"
+    leader_board = get_top_scores(game, 3)
+    stats = get_stats(game)
+    leader_board_scores = ""
+    
+    for idx, s in enumerate(leader_board):
+        leader_board_scores += f"#{idx +1} {s["player"]:<15}     {s["score"]} pts\n"
+
+
+    print(f"""
+    {leadear_board_title}
+    {separator}
+    {leader_board_scores}
+    {separator}
+    📊 Stats: {stats["total_games"]} parties | Best: {stats["best_score"]} | Worst: {stats["worst_score"]} | Moy: {stats["average_score"]} | {stats["unique_players"]} joueurs
+    """)
 
 
 # ============================================================

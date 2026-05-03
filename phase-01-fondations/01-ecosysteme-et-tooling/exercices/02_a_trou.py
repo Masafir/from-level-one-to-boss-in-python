@@ -16,7 +16,7 @@ from pathlib import Path
 # On va simuler la création d'un projet Python avec la bonne structure
 # C'est comme 'npm init' mais en script Python
 
-def create_project_structure(base_dir: ___) -> None:  # Quel type pour un chemin ?
+def create_project_structure(base_dir: Path) -> None:  # Quel type pour un chemin ?
     """Crée la structure d'un projet Python."""
     
     project_name = "epic_rpg"
@@ -24,23 +24,23 @@ def create_project_structure(base_dir: ___) -> None:  # Quel type pour un chemin
     # Les dossiers à créer
     directories = [
         base_dir / "src" / project_name,
-        base_dir / "___",      # Dossier pour les tests
+        base_dir / "tests",      # Dossier pour les tests
         base_dir / "docs",
     ]
     
     # Créer chaque dossier
     for dir_path in directories:
-        dir_path.mkdir(parents=___, exist_ok=___)  # parents=? pour créer les parents
+        dir_path.mkdir(parents=Path(__file__).parent, exist_ok="")  # parents=? pour créer les parents
         print(f"📁 Créé : {dir_path}")
     
     # Créer les fichiers __init__.py
     init_files = [
-        base_dir / "src" / project_name / "___",  # Comment s'appelle ce fichier ?
-        base_dir / "tests" / "___",                # Même fichier pour les tests
+        base_dir / "src" / project_name / "__init__.py",  # Comment s'appelle ce fichier ?
+        base_dir / "tests" / "__init__.py",                # Même fichier pour les tests
     ]
     
     for init_file in init_files:
-        init_file.___(exist_ok=True)  # Quelle méthode de Path crée un fichier vide ?
+        init_file.touch(exist_ok=True)  # Quelle méthode de Path crée un fichier vide ?
         print(f"📄 Créé : {init_file}")
 
 
@@ -54,29 +54,29 @@ def generate_pyproject(base_dir: Path) -> str:
     # En Python, les strings multi-lignes utilisent triple quotes
     # Comme les template literals en JS mais avec """
     
-    content = ___"""
-[project]
-name = "epic-rpg"
-version = "0.1.0"
-description = "An epic RPG game engine"
-requires-python = ">=3.12"
-dependencies = [
-    "rich>=13.0.0",
-]
+    content = """
+    [project]
+    name = "epic-rpg"
+    version = "0.1.0"
+    description = "An epic RPG game engine"
+    requires-python = ">=3.12"
+    dependencies = [
+        "rich>=13.0.0",
+    ]
 
-[project.optional-dependencies]
-dev = [
-    "pytest>=8.0.0",
-    "ruff>=0.3.0",
-    "mypy>=1.8.0",
-]
+    [project.optional-dependencies]
+    dev = [
+        "pytest>=8.0.0",
+        "ruff>=0.3.0",
+        "mypy>=1.8.0",
+    ]
 
-[tool.ruff]
-line-length = 88
+    [tool.ruff]
+    line-length = 88
 
-[tool.pytest.ini_options]
-testpaths = ["tests"]
-"""___  # Comment terminer un triple-quoted string ?
+    [tool.pytest.ini_options]
+    testpaths = ["tests"]
+    """  # Comment terminer un triple-quoted string ?
     
     # Écrire le fichier
     pyproject_path = base_dir / "pyproject.toml"
@@ -90,7 +90,7 @@ testpaths = ["tests"]
 # PARTIE 3 : Parser et analyser les dépendances
 # ============================================================
 
-def parse_dependencies(pyproject_content: str) -> ___[str]:  # Quel type pour une liste ?
+def parse_dependencies(pyproject_content: str) -> list[str]:  # Quel type pour une liste ?
     """
     Parse les dépendances depuis le contenu d'un pyproject.toml.
     Version simplifiée — en vrai on utiliserait le module tomllib.
@@ -98,20 +98,20 @@ def parse_dependencies(pyproject_content: str) -> ___[str]:  # Quel type pour un
     deps = []
     in_deps = False
     
-    for line in pyproject_content.___("\n"):  # Quelle méthode pour couper par ligne ?
+    for line in pyproject_content.splitlines("\n"):  # Quelle méthode pour couper par ligne ?
         if "dependencies = [" in line and "optional" not in line:
             in_deps = True
-            ___  # Quel mot-clé pour passer à l'itération suivante ?
+            next  # Quel mot-clé pour passer à l'itération suivante ?
         
         if in_deps:
             if "]" in line:
                 in_deps = False
-                ___  # Quel mot-clé pour passer à l'itération suivante ?
+                next  # Quel mot-clé pour passer à l'itération suivante ?
             
             # Nettoyer la ligne : enlever espaces, guillemets, virgule
             dep = line.strip().strip('"').strip("',")
             if dep:
-                deps.___(dep)  # Quelle méthode pour ajouter à une liste ?
+                deps.append(dep)  # Quelle méthode pour ajouter à une liste ?
     
     return deps
 
@@ -120,7 +120,7 @@ def parse_dependencies(pyproject_content: str) -> ___[str]:  # Quel type pour un
 # PARTIE 4 : Dictionnaires (comme les objets JS)
 # ============================================================
 
-def create_project_manifest() -> ___[str, ___]:  # dict[clé_type, valeur_type]
+def create_project_manifest() -> dict[str, ]:  # dict[clé_type, valeur_type]
     """Crée un manifeste de projet (comme package.json)."""
     
     manifest = {
@@ -136,23 +136,23 @@ def create_project_manifest() -> ___[str, ___]:  # dict[clé_type, valeur_type]
     }
     
     # Accéder aux valeurs (comme en JS)
-    print(f"Projet : {manifest[___]}")  # Accéder à la clé 'name'
+    print(f"Projet : {manifest['name']}")  # Accéder à la clé 'name'
     
     # .get() = accès safe (retourne None si la clé n'existe pas)
     # Équivalent : manifest?.license en JS
-    license_info = manifest.___(___,  "MIT")  # .get avec valeur par défaut
+    license_info = manifest.get(license,  "MIT")  # .get avec valeur par défaut
     print(f"License : {license_info}")
     
     # Ajouter une clé
-    manifest[___] = "MIT"  # Ajouter la clé 'license'
+    manifest[license] = "MIT"  # Ajouter la clé 'license'
     
     # Vérifier si une clé existe (comme 'key' in obj en JS — ah bah c'est pareil !)
-    has_scripts = ___ in manifest
+    has_scripts = 'scripts' in manifest
     print(f"Has scripts : {has_scripts}")
     
     # Itérer sur les clés et valeurs
     print("\n📋 Scripts disponibles :")
-    for key, value in manifest["scripts"].___():  # Quelle méthode pour key/value pairs ?
+    for key, value in manifest["scripts"].items():  # Quelle méthode pour key/value pairs ?
         print(f"  {key}: {value}")
     
     return manifest
